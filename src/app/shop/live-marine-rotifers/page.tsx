@@ -37,8 +37,8 @@ const productJsonLd = {
     "@type": "AggregateOffer",
     priceCurrency: "USD",
     lowPrice: "19.99",
-    highPrice: "174.99",
-    offerCount: "12",
+    highPrice: "124.99",
+    offerCount: "4",
     availability: "https://schema.org/InStock",
     seller: { "@type": "Organization", name: "Shore Aquatic" },
   },
@@ -409,20 +409,17 @@ export default function LiveMarineRotifersPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 max-w-5xl mx-auto">
             {[
-              { size: "4 oz",     vol: "118 mL",  count: "~60k – 120k",    use: "Single feeding / test pack",     pickup: 19.99,  overnight: 69.99,  twoDay: 49.99 },
-              { size: "16 oz",    vol: "473 mL",  count: "~240k – 470k",   use: "Small clownfish breeder",        pickup: 39.99,  overnight: 89.99,  twoDay: 69.99 },
-              { size: "32 oz",    vol: "946 mL",  count: "~470k – 950k",   use: "Mid-sized breeder",              pickup: 59.99,  overnight: 109.99, twoDay: 89.99 },
-              { size: "1 Gallon", vol: "3.8 L",   count: "~1.9M – 3.8M",   use: "Hatchery / serious breeder",     pickup: 124.99, overnight: 174.99, twoDay: 154.99 },
+              { size: "4 oz",     vol: "118 mL",  count: "~60k – 120k",    use: "Single feeding / test pack",     pickup: 19.99 },
+              { size: "16 oz",    vol: "473 mL",  count: "~240k – 470k",   use: "Small clownfish breeder",        pickup: 39.99 },
+              { size: "32 oz",    vol: "946 mL",  count: "~470k – 950k",   use: "Mid-sized breeder",              pickup: 59.99 },
+              { size: "1 Gallon", vol: "3.8 L",   count: "~1.9M – 3.8M",   use: "Hatchery / serious breeder",     pickup: 124.99 },
             ].map((s) => (
               <div key={s.size} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                 <h3 className="text-lg font-bold text-white">{s.size}</h3>
                 <p className="text-xs text-slate-500 mt-0.5">{s.vol} · {s.count}</p>
                 <p className="text-sm text-slate-400 italic mt-2 mb-4">{s.use}</p>
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between"><span className="text-slate-500">Local Pickup</span><span className="text-aqua-300 font-semibold">${s.pickup.toFixed(2)}</span></div>
-                  <div className="flex justify-between"><span className="text-slate-500">Overnight</span><span className="text-aqua-300 font-semibold">${s.overnight.toFixed(2)}</span></div>
-                  <div className="flex justify-between"><span className="text-slate-500">2-Day</span><span className="text-aqua-300 font-semibold">${s.twoDay.toFixed(2)}</span></div>
-                </div>
+                <p className="text-2xl font-bold text-aqua-300">${s.pickup.toFixed(2)}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Shipping chosen at checkout</p>
               </div>
             ))}
           </div>
@@ -484,22 +481,21 @@ export default function LiveMarineRotifersPage() {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-3">Ready to order?</h2>
           <p className="text-slate-400 mb-8 max-w-2xl mx-auto">
-            Made-to-order weekly. Tuesday harvest, Wednesday delivery. Pick your size and fulfillment in the
-            selector at the top of this page — or email us and we&rsquo;ll confirm live availability for your
-            target arrival date.
+            Made-to-order weekly. Tuesday harvest, Wednesday delivery. Pick your size at the top of this page,
+            add it to your cart and check out. Questions about timing or a large order? Email us.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href="mailto:shoreaquatic@gmail.com?subject=Live%20Rotifer%20Order"
-              className="rounded-full bg-aqua-400 px-6 py-3 text-sm font-bold uppercase tracking-wider text-ocean-950 shadow-lg shadow-aqua-400/20 transition-all hover:bg-aqua-300"
+              href="#top"
+              className="rounded-full bg-coral px-6 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-coral/20 transition-all hover:bg-orange-500"
             >
-              Email to Order →
+              Choose your size →
             </a>
             <a
-              href="#top"
+              href="mailto:shoreaquatic@gmail.com?subject=Live%20Rotifer%20Question"
               className="rounded-full border border-white/15 bg-white/[0.03] px-6 py-3 text-sm font-bold uppercase tracking-wider text-slate-300 hover:border-aqua-400/40 hover:text-aqua-300 transition-all"
             >
-              Back to size selector
+              Email a question
             </a>
           </div>
         </div>

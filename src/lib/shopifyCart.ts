@@ -11,11 +11,13 @@
 
 import { SHOPIFY_HANDLE_OVERRIDES } from "./shopifyHandleOverrides";
 import { bundleProducts } from "./bundleData";
+import { ROTIFER_SHOPIFY } from "./rotiferVariants";
 
 // Bundles carry their own Shopify handle (+ SKU to pick the right variant).
-const PRODUCT_SHOPIFY: Record<string, { handle: string; sku?: string }> = Object.fromEntries(
-  bundleProducts.filter((p) => p.shopify).map((p) => [p.id, p.shopify!])
-);
+const PRODUCT_SHOPIFY: Record<string, { handle: string; sku?: string }> = {
+  ...Object.fromEntries(bundleProducts.filter((p) => p.shopify).map((p) => [p.id, p.shopify!])),
+  ...ROTIFER_SHOPIFY, // one cart line per rotifer size → its Shopify variant
+};
 
 const DOMAIN = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN!;
 const TOKEN  = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN!;

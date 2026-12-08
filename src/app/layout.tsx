@@ -5,6 +5,8 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import NewsletterPopup from "@/components/NewsletterPopup";
 import "./globals.css";
 
+import { SOCIAL_PROFILES } from "@/lib/organization";
+
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -80,7 +82,7 @@ const jsonLd = {
     "numberOfItems": 1043
   },
   "priceRange": "$$",
-  "sameAs": []
+  "sameAs": SOCIAL_PROFILES
 };
 
 export default function RootLayout({

@@ -19,17 +19,46 @@ import {
   relatedGuides,
 } from "@/lib/careGuideContent";
 import Footer from "@/components/Footer";
+import Image from "next/image";
+import AddToCartButton from "@/components/AddToCartButton";
+import ProductCard from "@/components/ProductCard";
+import { catalogProducts } from "@/lib/catalog";
+import { getProductImage } from "@/lib/imageMap";
+import { getRelatedProducts } from "@/lib/productEnrichment";
 
 const BASE = "https://shoreaquatic.com";
 const allProducts = [...products, ...waterGardenProducts];
 
 // Convert a slug back to a display-ready scientific name
+/**
+ * Slug → botanical name: "Genus species var. variety 'Cultivar Name'".
+ * e.g. alternanthera-ficoidea-green → Alternanthera ficoidea 'Green'
+ *      anubias-barteri-var-nana    → Anubias barteri var. nana
+ */
+const CULTIVAR_START = new Set(["red", "green", "pink", "white", "yellow", "purple", "blue", "orange", "gold", "golden", "dwarf", "mini", "giant", "narrow", "broad", "variegated", "cherry"]);
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 function slugToScientificName(slug: string): string {
-  return slug
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+  const [genus, ...rest] = slug.split("-");
+  const out = [cap(genus)];
+  let i = 0;
+  // second word is a species only if it looks Latin (cultivar-only slugs like nelumbo-decorated-lantern have none)
+  const latin = /(us|um|a|ae|is|ii|i|es|ensis|oides|ans|ens|ix|ex|on)$/;
+  if (rest[i] && !CULTIVAR_START.has(rest[i]) && !["var", "sp", "cf"].includes(rest[i]) && latin.test(rest[i])) out.push(rest[i++]);
+  while (rest[i] && ["var", "sp", "cf", "ssp"].includes(rest[i])) {
+    out.push(`${rest[i]}.`);
+    i++;
+    if (rest[i] && out[out.length - 1] !== "sp.") out.push(rest[i++]);
+  }
+  const cultivar = rest.slice(i);
+  if (cultivar.length) out.push(`'${cultivar.map(cap).join(" ")}'`);
+  return out.join(" ");
 }
+
+/** Some guides have no common name: fall back to the botanical name so headings and breadcrumbs are never empty. */
+function withName<T extends { commonName: string }>(d: T | undefined, slug: string): T | undefined {
+  return d && !d.commonName.trim() ? { ...d, commonName: slugToScientificName(slug) } : d;
+}
+const nameWithSci = (common: string, sci: string) => (common === sci ? sci : `${common} (${sci})`);
 
 // Find a matching product using case-insensitive partial match on scientificName
 function findMatchingProduct(slug: string) {
@@ -76,14 +105,14 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const detail = plantDetails[slug];
+  const detail = withName(plantDetails[slug], slug);
   if (!detail) return { title: "Care Guide Not Found" };
 
   const scientificName = slugToScientificName(slug);
   const diff = getDifficulty(detail);
-  const title = `${detail.commonName} (${scientificName}) Care Guide`;
+  const title = `${nameWithSci(detail.commonName, scientificName)} Care Guide`;
   // Build a fresh, unique description from data + difficulty.
-  const rawDesc = `${detail.commonName} (${scientificName}) ${diff.level.toLowerCase()}-level care guide. ${
+  const rawDesc = `${nameWithSci(detail.commonName, scientificName)} ${diff.level.toLowerCase()}-level care guide. ${
     detail.lighting ? `Lighting: ${detail.lighting}. ` : ""
   }${detail.growthRate ? `Growth rate: ${detail.growthRate}. ` : ""}${
     detail.placement ? `Position: ${detail.placement}.` : ""
@@ -111,12 +140,14 @@ export default async function CareGuidePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const detail = plantDetails[slug];
+  const detail = withName(plantDetails[slug], slug);
   if (!detail) notFound();
 
   const scientificName = slugToScientificName(slug);
   const genus = extractGenus(slug);
   const matchedProduct = findMatchingProduct(slug);
+  const productImage = matchedProduct ? getProductImage(matchedProduct.id) : null;
+  const relatedProducts = matchedProduct ? getRelatedProducts(matchedProduct, catalogProducts, 3) : [];
   const resolvedFamily = getFamilyOrFallback(detail);
   const difficulty = getDifficulty(detail);
   const genusBackground = getGenusBackground(detail);
@@ -158,7 +189,7 @@ export default async function CareGuidePage({
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: `${detail.commonName} (${scientificName}) Care Guide`,
+    headline: `${nameWithSci(detail.commonName, scientificName)} Care Guide`,
     description: `Complete ${difficulty.level.toLowerCase()}-level care guide for ${detail.commonName} covering lighting, CO2, aquascaping placement, tank-mate compatibility, common issues, and propagation.`,
     author: { "@type": "Organization", name: "Shore Aquatic" },
     publisher: {
@@ -289,6 +320,31 @@ export default async function CareGuidePage({
         </section>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+          {/* Buy this plant */}
+          {matchedProduct && (
+            <section
+              aria-label={`Buy ${detail.commonName}`}
+              className="flex flex-col sm:flex-row items-start sm:items-center gap-5 rounded-2xl border border-aqua-400/20 bg-gradient-to-r from-[#062a3a] to-ocean-950 p-5"
+            >
+              <Link href={`/shop/${matchedProduct.id}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-white/5">
+                {productImage && (
+                  <Image src={productImage} alt={matchedProduct.name} fill sizes="96px" className="object-cover" />
+                )}
+              </Link>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs uppercase tracking-widest text-aqua-400">Buy this plant</p>
+                <Link href={`/shop/${matchedProduct.id}`} className="mt-1 block text-lg font-bold text-white hover:text-aqua-300">
+                  {matchedProduct.name}
+                </Link>
+                <p className="mt-0.5 text-sm text-slate-400">
+                  <span className="text-xl font-bold text-aqua-400">${matchedProduct.price.toFixed(2)}</span>
+                  <span className="ml-2">Grown in Florida · free 2-day shipping over $100</span>
+                </p>
+              </div>
+              <AddToCartButton product={matchedProduct} className="w-full sm:w-auto" />
+            </section>
+          )}
+
           {/* Care stats grid */}
           <section>
             <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
@@ -504,6 +560,20 @@ export default async function CareGuidePage({
               >
                 Buy {detail.commonName}
               </Link>
+            </section>
+          )}
+
+          {/* Related products */}
+          {relatedProducts.length > 0 && (
+            <section>
+              <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-500 mb-4">
+                Shop related plants
+              </h2>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {relatedProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
             </section>
           )}
 

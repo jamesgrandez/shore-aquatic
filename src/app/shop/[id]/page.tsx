@@ -74,16 +74,41 @@ function productTitle(p: Product): string {
   return candidates.find((c) => c.length <= TITLE_BUDGET) ?? name;
 }
 
+const META_MAX = 155;
+
+/** First full sentence of a description (ignores abbreviations like "E." "sp." "var."). */
+function firstSentence(text: string): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  const re = /[.!?](?=\s+[A-Z0-9"'(])/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    const before = t.slice(0, m.index);
+    const lastWord = before.split(" ").pop() ?? "";
+    if (/^([A-Z]|sp|spp|var|cf|ssp|aff|approx|e\.g|i\.e|vs|St|Dr|No)$/i.test(lastWord)) continue;
+    return t.slice(0, m.index + 1);
+  }
+  return /[.!?]$/.test(t) ? t : t ? `${t}.` : "";
+}
+
+/**
+ * "{Name} ({Scientific}), ${price}. {first full sentence} Grown in Florida, free
+ * 2-day shipping over $100." — max ~155 chars. Too long: drop the scientific
+ * name first, then the sentence. Never cuts inside a word, never adds "…".
+ */
 function productDescription(p: Product): string {
-  const sci = p.scientificName && !isBundle(p) ? ` (${p.scientificName})` : "";
   const origin = p.category === "Plants" || p.category === "Water Garden" ? "Grown in Florida" : "Ships from Florida";
-  const tail = ` ${origin}, free 2-day shipping over $100.`;
-  const lead = `${shortName(p)}${sci}, $${p.price.toFixed(2)}. `;
-  const firstSentence = p.description.split(/(?<=\.)\s/)[0] ?? "";
-  const room = 158 - lead.length - tail.length;
-  const benefit =
-    firstSentence.length <= room ? firstSentence : `${firstSentence.slice(0, Math.max(0, room - 1)).trim()}…`;
-  return `${lead}${benefit}${tail}`.replace(/\s+/g, " ").trim();
+  const tail = `${origin}, free 2-day shipping over $100.`;
+  const name = shortName(p);
+  const sci = p.scientificName && !isBundle(p) ? ` (${p.scientificName})` : "";
+  const price = `$${p.price.toFixed(2)}`;
+  const sentence = firstSentence(p.description);
+  const candidates = [
+    `${name}${sci}, ${price}. ${sentence} ${tail}`,
+    `${name}, ${price}. ${sentence} ${tail}`,
+    `${name}${sci}, ${price}. ${tail}`,
+    `${name}, ${price}. ${tail}`,
+  ].map((c) => c.replace(/\s+/g, " ").trim());
+  return candidates.find((c) => c.length <= META_MAX) ?? candidates[candidates.length - 1];
 }
 
 export async function generateMetadata(
@@ -149,7 +174,7 @@ function buildProductJsonLd(product: Product, imageUrl: string | null) {
     "mpn": product.id,          // keep our internal ID as MPN
     // brand as plain org — Google Merchant Center validates this correctly
     "brand": {
-      "@type": "Organization",
+      "@type": "Brand",
       "name": "Shore Aquatic"
     },
     ...(product.scientificName ? { "alternateName": product.scientificName } : {}),
@@ -222,7 +247,9 @@ export default async function ProductDetailPage(
   const { id } = await params;
   const product = resolveProduct(id);
   const imageUrl = getProductImage(product.id);
-  const jsonLd = buildProductJsonLd(product, imageUrl);
+  // Google requires an image for Product / merchant-listing rich results; products
+  // still without a photo send no Product markup (instead of invalid markup).
+  const jsonLd = product.images?.length || imageUrl ? buildProductJsonLd(product, imageUrl) : null;
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",

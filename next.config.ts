@@ -133,6 +133,12 @@ const nextConfig: NextConfig = {
         destination: "https://shoreaquatic.com/shop",
         permanent: true,
       },
+      // ─── Care guide slug typo fixed (Dec 2026) ─────────────────────────
+      {
+        source: "/care-guides/alternanther-ficoidea-green",
+        destination: "https://shoreaquatic.com/care-guides/alternanthera-ficoidea-green",
+        permanent: true,
+      },
       // ─── Care guides that were removed (no matching product) ──────────
       {
         source: "/care-guides/:slug(pistia-stratiotes|aeschynomene-fluitans|neptunia-aquatica)",

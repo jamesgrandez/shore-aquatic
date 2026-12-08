@@ -5,6 +5,8 @@ import { catalogProducts, isBundle } from "@/lib/catalog";
 import { getProductImage } from "@/lib/imageMap";
 import { findPlantDetail, findPlantDetailEntry } from "@/lib/plantDetails";
 import { getRelatedProducts, getQuickFacts, getAboutContext } from "@/lib/productEnrichment";
+import { getProductContent } from "@/lib/productContent";
+import { GuideFaq } from "@/components/guides/GuideParts";
 
 const allProducts: Product[] = catalogProducts;
 
@@ -16,6 +18,14 @@ export default function ProductEnrichment({ product }: { product: Product }) {
   const related = getRelatedProducts(product, allProducts, 6);
   const facts = getQuickFacts(product);
   const about = getAboutContext(product);
+  const content = getProductContent(product.id);
+  const faqJsonLd = content?.faq.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: content.faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      }
+    : null;
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-12">
@@ -60,7 +70,44 @@ export default function ProductEnrichment({ product }: { product: Product }) {
         </div>
       )}
 
-      {!hasCareData && (
+      {/* Long-form product copy (src/content/products/<id>.md) */}
+      {content && (content.aboutHtml || content.careAtAGlance.length > 0 || content.whatArrivesHtml) && (
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-8 items-start">
+          <div className="space-y-8">
+            {content.aboutHtml && (
+              <div className="glass p-8 rounded-2xl">
+                <h2 className="text-xl font-bold text-white mb-4">About {product.name}</h2>
+                <div className="guide-copy text-[0.95rem]" dangerouslySetInnerHTML={{ __html: content.aboutHtml }} />
+              </div>
+            )}
+            {content.whatArrivesHtml && (
+              <div className="glass p-8 rounded-2xl">
+                <h2 className="text-xl font-bold text-white mb-4">What arrives</h2>
+                <div className="guide-copy text-[0.95rem]" dangerouslySetInnerHTML={{ __html: content.whatArrivesHtml }} />
+              </div>
+            )}
+          </div>
+          {content.careAtAGlance.length > 0 && (
+            <div className="glass p-6 rounded-2xl">
+              <h2 className="text-lg font-bold text-white mb-3">Care at a glance</h2>
+              <dl className="space-y-2">
+                {content.careAtAGlance.map((c) => (
+                  <div key={c.label} className="flex justify-between gap-4 py-2 border-b border-white/5 last:border-0">
+                    <dt className="text-xs text-slate-500 uppercase tracking-wider font-medium shrink-0">{c.label}</dt>
+                    <dd className="text-sm text-white text-right">{c.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+      )}
+      {content && content.faq.length > 0 && <GuideFaq faq={content.faq} />}
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      )}
+
+      {!hasCareData && !content?.aboutHtml && (
         <div className="grid lg:grid-cols-2 gap-8">
           {/* About */}
           <div className="glass p-8 rounded-2xl">

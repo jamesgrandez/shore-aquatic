@@ -55,7 +55,7 @@ export interface Guide extends GuideMeta {
 }
 
 // ── frontmatter (the subset these files use) ────────────────────────────────
-function parseFrontmatter(src: string): { data: Record<string, string | string[]>; body: string } {
+export function parseFrontmatter(src: string): { data: Record<string, string | string[]>; body: string } {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(src);
   if (!m) return { data: {}, body: src };
   const data: Record<string, string | string[]> = {};
@@ -143,7 +143,7 @@ export function inlineMd(s: string): string {
     });
 }
 
-function renderBlocks(lines: string[]): string {
+export function renderBlocks(lines: string[]): string {
   const out: string[] = [];
   let i = 0;
   while (i < lines.length) {
@@ -246,7 +246,7 @@ function toSegments(body: string): GuideSegment[] {
   return segments;
 }
 
-function extractFaq(body: string): { body: string; faq: Guide["faq"] } {
+export function extractFaq(body: string): { body: string; faq: Guide["faq"] } {
   const m = /^## FAQ\s*$([\s\S]*?)(?=^---\s*$|^## |(?![\s\S]))/m.exec(body);
   if (!m) return { body, faq: [] };
   const faq: Guide["faq"] = [];

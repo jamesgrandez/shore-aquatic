@@ -11,10 +11,12 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import BundleCarousel from "@/components/BundleCarousel";
 import { getBundles } from "@/lib/catalog";
 import { getProductImage } from "@/lib/imageMap";
+import { organizationJsonLd } from "@/lib/organization";
 
 export default function Home() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
       <Hero />
       <BundleCarousel
         bundles={getBundles().map((p) => ({ ...p, descriptionHtml: undefined, cardImage: getProductImage(p.id) }))}

@@ -60,7 +60,7 @@ export const plantDetails: Record<string, PlantDetail> = {
   },
   "alternanthera-ficoidea-var-cherry-stem": {
     slug: "alternanthera-ficoidea-var-cherry-stem",
-    description: `Althernanthera ficoidea var. 'cherry stem' is a terrarium plant that is sometimes used as an aquarium decoration. It can only be submerged for several months after which it must be grown emerged for several months before being submerged again.`,
+    description: `Alternanthera ficoidea var. 'cherry stem' is a terrarium plant that is sometimes used as an aquarium decoration. It can only be submerged for several months after which it must be grown emerged for several months before being submerged again.`,
     commonName: "Cherry Hedge",
     family: "Amaranthaceae",
     nativeTo: "The Americas",
@@ -72,9 +72,9 @@ export const plantDetails: Record<string, PlantDetail> = {
     placement: "Mid-ground",
     availableAs: "Bunch",
   },
-  "alternanther-ficoidea-green": {
-    slug: "alternanther-ficoidea-green",
-    description: `Althernanthera ficoidea var. 'green' is a terrarium plant that is sometimes used as an aquarium decoration. It can only be submerged for several months after which it must be grown emerged for several months before being submerged again.`,
+  "alternanthera-ficoidea-green": {
+    slug: "alternanthera-ficoidea-green",
+    description: `Alternanthera ficoidea var. 'green' is a terrarium plant that is sometimes used as an aquarium decoration. It can only be submerged for several months after which it must be grown emerged for several months before being submerged again.`,
     commonName: "Green Hedge",
     family: "Amaranthaceae",
     nativeTo: "The Americas",
@@ -174,7 +174,7 @@ In the photos above, you can see this plant looking beautiful kept in soft water
   },
   "ammania-senegalensis": {
     slug: "ammania-senegalensis",
-    description: `Amania Senegalensis is a marsh plant in the wild, and originates in large areas of Africa. Under excellent growing conditions A. senegalensis is a beautiful addition to the aquarium. It exhibits a bronze to orange color depending on the lighting, with narrower, shorter leaves than A. gracilis . This is a plant that does best with strong light and supplemental CO2 as well as good nutrient supply.  But if you provide those, you can be rewarded with a beautiful stem plant with a lot of color.`,
+    description: `Ammannia senegalensis is a marsh plant in the wild, and originates in large areas of Africa. Under excellent growing conditions A. senegalensis is a beautiful addition to the aquarium. It exhibits a bronze to orange color depending on the lighting, with narrower, shorter leaves than A. gracilis . This is a plant that does best with strong light and supplemental CO2 as well as good nutrient supply.  But if you provide those, you can be rewarded with a beautiful stem plant with a lot of color.`,
     commonName: "Ammannia",
     family: "Lythraceae",
     nativeTo: "Africa",
@@ -271,7 +271,7 @@ The rhizome must be kept above the substrate surface or it can rot. Only the whi
     description: `Anubias barteri var. 'nana' is a smaller variety and the most well known of all Anubias varieties. It is a short, bushy variety, which is very tolerant of almost any condition in the aquarium. Commonly called Anubias 'nana', it readily attaches to driftwood or rocks.  In fact, the rhizome of Anubias 'nana' will creep along almost any structure. There are several forms of Anubias 'nana' being sold in the trade all with slightly different characteristics. Anubias 'nana' is one of the most popular aquarium plants in the aquatic plant trade. It can be used in terrariums as well as aquariums and even will tolerate the harsh conditions of Cichlid tanks.
 
 The rhizome must be kept above the substrate surface or it can rot. Only the white roots should be buried.`,
-    commonName: "Anubias ' nana'",
+    commonName: "Anubias Nana",
     family: "Araceae",
     nativeTo: "West Africa",
     lighting: "Low - Medium",
@@ -566,7 +566,7 @@ The rhizome must be kept above the substrate surface or it can rot. Only the whi
   },
   "bacopa-myriophylloides": {
     slug: "bacopa-myriophylloides",
-    description: `Bacopa myriophylloides is one of the more unique aquatic Bacopa species.  Fine leaves make it resemble a member of the Myriophyllu m genus, but yet it is a Bacopa . Bacopa myriophylloides prefers bright light and supplemental CO2.  Use Bacopa myriophylloides to add a different texture to your planted aquarium.`,
+    description: `Bacopa myriophylloides is one of the more unique aquatic Bacopa species.  Fine leaves make it resemble a member of the Myriophyllum genus, but yet it is a Bacopa . Bacopa myriophylloides prefers bright light and supplemental CO2.  Use Bacopa myriophylloides to add a different texture to your planted aquarium.`,
     commonName: "Bacopa myriophylloides",
     family: "Scrophulariaceae",
     nativeTo: "Brazil",
@@ -1114,7 +1114,7 @@ Cyperus helferi can grow very large, but it is also not difficult keep tamed dow
   },
   "microsorum-pteropus-narrow-leaf": {
     slug: "microsorum-pteropus-narrow-leaf",
-    description: `Microsorm pteropus “ Narrow leaf” , Is a form of Java fern with very long, narrow leaves.  Like the species, Narrow Leaf Java fern is a wonderful aquarium plant both for beginners and for more experienced hobbyists, but this variety stays small and compact so can be used in much smaller tanks or as a highlight in a larger tank.  “Windelov’ Java fern is very adaptable, and will grow happily in very low light “fish tanks” with no CO2 but will also do well at much higher light levels with supplemental CO2 as long as the water is kept clean. (otherwise, like other slow growing plants, it can become infested with algae in a high light situation)
+    description: `Microsorum pteropus “ Narrow leaf” , Is a form of Java fern with very long, narrow leaves.  Like the species, Narrow Leaf Java fern is a wonderful aquarium plant both for beginners and for more experienced hobbyists, but this variety stays small and compact so can be used in much smaller tanks or as a highlight in a larger tank.  “Windelov’ Java fern is very adaptable, and will grow happily in very low light “fish tanks” with no CO2 but will also do well at much higher light levels with supplemental CO2 as long as the water is kept clean. (otherwise, like other slow growing plants, it can become infested with algae in a high light situation)
 
 It is important to attach Java ferns to either a piece of wood or rock and not to bury the roots in the substrate or they can rot.  The plant reproduces easily in the aquarium, both by rhizome and by producing plantlets on the tips of older leaves.`,
     commonName: "Narrow Leaf Java Fern",
@@ -1130,7 +1130,7 @@ It is important to attach Java ferns to either a piece of wood or rock and not t
   },
   "microsorum-pteropus-trident": {
     slug: "microsorum-pteropus-trident",
-    description: `Microsorm pteropus ‘Trident’ , Is one of the many varieties and cultivars of Java fern available.  Like the species, ‘Trident’ is a wonderful aquarium plant both for beginners and for more experienced hobbyists.  Java fern is very adaptable, and will grow happily in very low light “fish tanks” with no CO2 but will also do well at much higher light levels with supplemental CO2 as long as the water is kept clean. (otherwise, like other slow growing plants, it can become infested with algae in a high light situation)
+    description: `Microsorum pteropus ‘Trident’ , Is one of the many varieties and cultivars of Java fern available.  Like the species, ‘Trident’ is a wonderful aquarium plant both for beginners and for more experienced hobbyists.  Java fern is very adaptable, and will grow happily in very low light “fish tanks” with no CO2 but will also do well at much higher light levels with supplemental CO2 as long as the water is kept clean. (otherwise, like other slow growing plants, it can become infested with algae in a high light situation)
 
 It is important to attach Java ferns to either a piece of wood or rock and not to bury the roots in the substrate or they can rot.  The plant reproduces easily in the aquarium, both by rhizome and by producing plantlets on the tips of older leaves.`,
     commonName: "Trident Java Fern",
@@ -1146,7 +1146,7 @@ It is important to attach Java ferns to either a piece of wood or rock and not t
   },
   "microsorum-pteropus-windelov": {
     slug: "microsorum-pteropus-windelov",
-    description: `Microsorm pteropus ‘Windelov’ , Is a form of Java fern introduced by Holger Windelov, original owner and founder of Tropica Aquarium Plants in Denmark.  Like the species, ‘Windelov’ is a wonderful aquarium plant both for beginners and for more experienced hobbyists, but this variety stays small and compact so can be used in much smaller tanks or as a highlight in a larger tank.  “Windelov’ Java fern is very adaptable, and will grow happily in very low light “fish tanks” with no CO2 but will also do well at much higher light levels with supplemental CO2 as long as the water is kept clean. (otherwise, like other slow growing plants, it can become infested with algae in a high light situation)
+    description: `Microsorum pteropus ‘Windelov’ , Is a form of Java fern introduced by Holger Windelov, original owner and founder of Tropica Aquarium Plants in Denmark.  Like the species, ‘Windelov’ is a wonderful aquarium plant both for beginners and for more experienced hobbyists, but this variety stays small and compact so can be used in much smaller tanks or as a highlight in a larger tank.  “Windelov’ Java fern is very adaptable, and will grow happily in very low light “fish tanks” with no CO2 but will also do well at much higher light levels with supplemental CO2 as long as the water is kept clean. (otherwise, like other slow growing plants, it can become infested with algae in a high light situation)
 
 It is important to attach Java ferns to either a piece of wood or rock and not to bury the roots in the substrate or they can rot.  The plant reproduces easily in the aquarium, both by rhizome and by producing plantlets on the tips of older leaves.`,
     commonName: "Windelov Java Fern",

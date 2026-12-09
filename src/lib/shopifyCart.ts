@@ -83,15 +83,15 @@ const CART_FIELDS = `
   }
 `;
 
-async function cartCreate(lines: { merchandiseId: string; quantity: number }[]) {
+async function cartCreate(lines: { merchandiseId: string; quantity: number }[], discountCodes: string[] = []) {
   const data = await storefrontFetch(`
-    mutation CartCreate($lines: [CartLineInput!]!) {
-      cartCreate(input: { lines: $lines }) {
-        cart { ${CART_FIELDS} }
+    mutation CartCreate($lines: [CartLineInput!]!, $discountCodes: [String!]) {
+      cartCreate(input: { lines: $lines, discountCodes: $discountCodes }) {
+        cart { ${CART_FIELDS} discountCodes { code applicable } }
         userErrors { field message }
       }
     }
-  `, { lines });
+  `, { lines, discountCodes });
   return data.cartCreate.cart;
 }
 
@@ -108,7 +108,8 @@ export interface CartLineRequest {
  * Throws if any product can't be found in Shopify.
  */
 export async function createShopifyCheckout(
-  items: CartLineRequest[]
+  items: CartLineRequest[],
+  discountCode?: string | null
 ): Promise<string> {
   // Look up Shopify variant IDs for all items in parallel
   const resolved = await Promise.all(
@@ -131,7 +132,9 @@ export async function createShopifyCheckout(
     quantity: r.quantity,
   }));
 
-  const cart = await cartCreate(lines);
+  // A remembered code (e.g. SA10 from the printed card) rides along. If Shopify
+  // says it isn't applicable we still continue — checkout re-checks it.
+  const cart = await cartCreate(lines, discountCode ? [discountCode] : []);
 
   // Shopify may return a checkoutUrl using the custom domain (www.shoreaquatic.com)
   // which now points to our Next.js site rather than Shopify checkout.

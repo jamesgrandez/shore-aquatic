@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // ─── Printed QR card (Dec 2026) ───────────────────────────────────
+      // The QR on the thank-you card encodes https://shoreaquatic.com/card.
+      // Cards are printed: NEVER remove or rename this. Temporary (307) on
+      // purpose so the target can change later without phones caching it.
+      // Character classes make it case-insensitive; Next strips a trailing slash first.
+      {
+        source: "/:card([cC][aA][rR][dD])",
+        destination: "/care?utm_source=promo_card&utm_medium=qr&utm_campaign=sa10_thank_you_card",
+        permanent: false,
+      },
+
       // ═════════════════════════════════════════════════════════════════
       // SHOPIFY → NEXT.JS MIGRATION REDIRECTS
       // ═════════════════════════════════════════════════════════════════

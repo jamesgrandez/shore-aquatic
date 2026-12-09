@@ -1,13 +1,20 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { X, Leaf, CheckCircle2 } from "lucide-react";
 import { subscribeNewsletter, NewsletterState } from "@/app/actions/newsletter";
 
 const STORAGE_KEY = "shore_newsletter_seen";
 
+// Pages where the pop-up must never appear: /care is read on a phone with wet
+// hands while acclimating livestock (reached from the printed QR card).
+const SUPPRESSED_PATHS = new Set(["/care"]);
+
 export default function NewsletterPopup() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const suppressed = SUPPRESSED_PATHS.has(pathname ?? "");
   const [state, action, pending] = useActionState<NewsletterState, FormData>(
     subscribeNewsletter,
     {}
@@ -16,11 +23,13 @@ export default function NewsletterPopup() {
   // Show once per visitor: after 18s, or on exit-intent (mouse leaves top).
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) return;
+    } catch {}
 
     let done = false;
     const trigger = () => {
-      if (done) return;
+      if (done || SUPPRESSED_PATHS.has(window.location.pathname)) return;
       done = true;
       setOpen(true);
       cleanup();
@@ -46,7 +55,7 @@ export default function NewsletterPopup() {
     if (state.ok) localStorage.setItem(STORAGE_KEY, "1");
   }, [state.ok]);
 
-  if (!open) return null;
+  if (!open || suppressed) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">

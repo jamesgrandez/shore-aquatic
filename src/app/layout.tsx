@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import NewsletterPopup from "@/components/NewsletterPopup";
+import DiscountCapture from "@/components/DiscountCapture";
+import { Suspense } from "react";
 import "./globals.css";
 
 import { SOCIAL_PROFILES } from "@/lib/organization";
@@ -106,6 +108,9 @@ export default function RootLayout({
         <Navbar />
         {children}
         <NewsletterPopup />
+        <Suspense fallback={null}>
+          <DiscountCapture />
+        </Suspense>
       </body>
     </html>
   );

@@ -6,6 +6,7 @@ import { Trash2, Plus, Minus, ShoppingBag, Lock, Mail, CheckCircle2 } from "luci
 import Link from "next/link";
 import { CartUtils, CartItem } from "@/lib/cart";
 import { createShopifyCheckout } from "@/lib/shopifyCart";
+import { clearDiscountCode, getDiscountCode } from "@/lib/discountCode";
 import { submitBackorderRequest, BackorderFormState } from "@/app/actions/backorder";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
 import Footer from "@/components/Footer";
@@ -15,6 +16,7 @@ export default function CartPage() {
   const [mounted, setMounted] = useState(false);
   const [checkoutState, setCheckoutState] = useState<"idle" | "loading" | "error">("idle");
   const [checkoutError, setCheckoutError] = useState("");
+  const [discount, setDiscount] = useState<string | null>(null);
   const [requestState, requestAction, requestPending] = useActionState<BackorderFormState, FormData>(
     submitBackorderRequest,
     {}
@@ -31,9 +33,15 @@ export default function CartPage() {
   useEffect(() => {
     setMounted(true);
     setItems(CartUtils.get());
+    setDiscount(getDiscountCode());
     const onUpdate = () => setItems(CartUtils.get());
+    const onDiscount = () => setDiscount(getDiscountCode());
     window.addEventListener("cart-updated", onUpdate);
-    return () => window.removeEventListener("cart-updated", onUpdate);
+    window.addEventListener("discount-updated", onDiscount);
+    return () => {
+      window.removeEventListener("cart-updated", onUpdate);
+      window.removeEventListener("discount-updated", onDiscount);
+    };
   }, []);
 
   const updateQty = (id: string, qty: number) => {
@@ -51,7 +59,8 @@ export default function CartPage() {
     setCheckoutError("");
     try {
       const checkoutUrl = await createShopifyCheckout(
-        items.map((i) => ({ productId: i.id, quantity: i.quantity }))
+        items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+        discount
       );
       window.location.href = checkoutUrl;
     } catch (err: any) {
@@ -321,6 +330,21 @@ export default function CartPage() {
                         </>
                       )}
                     </button>
+
+                    {discount && (
+                      <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200">
+                        <span>
+                          Code <strong className="font-mono">{discount}</strong> will be applied at checkout
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => clearDiscountCode()}
+                          className="text-emerald-300 underline hover:text-white cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
 
                     {checkoutError && (
                       <p className="mt-3 text-xs text-red-400 text-center">{checkoutError}</p>

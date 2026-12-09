@@ -24,7 +24,7 @@ export interface CareSection {
 
 export const CARE_HERO = {
   title: "Your Aquatic Care & Setup Guide",
-  sub: "Thanks for your order! Pick what arrived below for step-by-step acclimation and care.",
+  sub: "Thanks for your order! Select what arrived below for step-by-step acclimation and care.",
   intro:
     "Thanks for your order and welcome to the Shore Aquatic family! Live plants and animals have just been through shipping, so a few minutes of careful acclimation makes a big difference. Find what arrived below and follow the steps.",
   startHere: [

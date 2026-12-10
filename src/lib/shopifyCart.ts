@@ -12,10 +12,12 @@
 import { SHOPIFY_HANDLE_OVERRIDES } from "./shopifyHandleOverrides";
 import { bundleProducts } from "./bundleData";
 import { ROTIFER_SHOPIFY } from "./rotiferVariants";
+import { ACCESSORY_SHOPIFY } from "./accessoryData";
 
 // Bundles carry their own Shopify handle (+ SKU to pick the right variant).
 const PRODUCT_SHOPIFY: Record<string, { handle: string; sku?: string }> = {
   ...Object.fromEntries(bundleProducts.filter((p) => p.shopify).map((p) => [p.id, p.shopify!])),
+  ...ACCESSORY_SHOPIFY, // each option → its Shopify variant
   ...ROTIFER_SHOPIFY, // one cart line per rotifer size → its Shopify variant
 };
 
@@ -67,7 +69,10 @@ async function getVariantIdByHandle(productId: string): Promise<string | null> {
   const variants: { id: string; sku: string | null }[] =
     data?.productByHandle?.variants?.edges?.map((e: { node: { id: string; sku: string | null } }) => e.node) ?? [];
   // Multi-variant products (e.g. tank sizes): pick the variant by SKU.
-  const variant = (mapped?.sku && variants.find((v) => v.sku === mapped.sku)) || variants[0];
+  const bySku = mapped?.sku ? variants.find((v) => v.sku === mapped.sku) : undefined;
+  // Never guess between variants: a missing SKU would charge for the wrong option.
+  if (mapped?.sku && !bySku && variants.length > 1) return null;
+  const variant = bySku ?? variants[0];
   return variant?.id ?? null;
 }
 

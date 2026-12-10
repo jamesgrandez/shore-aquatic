@@ -76,7 +76,7 @@ export default function ProductEnrichment({ product }: { product: Product }) {
           <div className="space-y-8">
             {content.aboutHtml && (
               <div className="glass p-8 rounded-2xl">
-                <h2 className="text-xl font-bold text-white mb-4">About {product.name}</h2>
+                <h2 className="text-xl font-bold text-white mb-4">About {product.shortName ?? product.name}</h2>
                 <div className="guide-copy text-[0.95rem]" dangerouslySetInnerHTML={{ __html: content.aboutHtml }} />
               </div>
             )}
@@ -89,7 +89,7 @@ export default function ProductEnrichment({ product }: { product: Product }) {
           </div>
           {content.careAtAGlance.length > 0 && (
             <div className="glass p-6 rounded-2xl">
-              <h2 className="text-lg font-bold text-white mb-3">Care at a glance</h2>
+              <h2 className="text-lg font-bold text-white mb-3">{content.glanceTitle}</h2>
               <dl className="space-y-2">
                 {content.careAtAGlance.map((c) => (
                   <div key={c.label} className="flex justify-between gap-4 py-2 border-b border-white/5 last:border-0">
@@ -133,7 +133,7 @@ export default function ProductEnrichment({ product }: { product: Product }) {
       {/* Related products — internal-link mesh */}
       {related.length > 0 && (
         <div>
-          <h2 className="text-xl font-bold text-white mb-5">You Might Also Like</h2>
+          <h2 className="text-xl font-bold text-white mb-5">{product.pairsWith ? "Pairs well with" : "You Might Also Like"}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {related.map((p) => {
               const img = getProductImage(p.id);
@@ -159,7 +159,7 @@ export default function ProductEnrichment({ product }: { product: Product }) {
                   </div>
                   <div className="p-2.5">
                     <p className="text-[11px] font-medium text-white leading-tight line-clamp-2 group-hover:text-aqua-300 transition-colors">
-                      {p.name}
+                      {p.shortName ?? p.name}
                     </p>
                     <p className="mt-1 text-[11px] font-bold text-aqua-400">${p.price.toFixed(2)}</p>
                   </div>

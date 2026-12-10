@@ -47,6 +47,8 @@ const SW_COUNTS = countSubcats("Saltwater");
 const SW_SUBCATEGORIES = byCount(SW_COUNTS);
 const LS_COUNTS = countSubcats("Livestock");
 const LS_SUBCATEGORIES = byCount(LS_COUNTS);
+const DG_COUNTS = countSubcats("Dry Goods");
+const DG_SUBCATEGORIES = byCount(DG_COUNTS);
 
 const CATEGORIES = ["All", "Plants", "Water Garden", "Saltwater", "Livestock", "Dry Goods"] as const;
 const WATER_TYPES = ["All", "Freshwater", "Saltwater"] as const;
@@ -132,6 +134,9 @@ export default function ShopPage() {
 
       // Livestock sub-category filter
       if (category === "Livestock" && subCategory !== "All" && p.subCategory !== subCategory) return false;
+
+      // Dry goods sub-category filter
+      if (category === "Dry Goods" && subCategory !== "All" && p.subCategory !== subCategory) return false;
 
       if (waterType !== "All" && p.waterType !== waterType && p.waterType !== "Both") return false;
       if (availability !== "All" && p.availability !== availabilityMap[availability]) return false;
@@ -366,6 +371,34 @@ export default function ShopPage() {
                   }`}
                 >
                   {sub} <span className="opacity-50">{LS_COUNTS.get(sub)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {category === "Dry Goods" && (
+            <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+              <span className="text-xs text-slate-600 mr-1">Type:</span>
+              <button
+                onClick={() => setSubCategory("All")}
+                className={`rounded-full px-2.5 py-0.5 text-xs transition-all cursor-pointer ${
+                  subCategory === "All"
+                    ? "bg-emerald-400/20 text-emerald-300 border border-emerald-400/40"
+                    : "bg-white/5 text-slate-500 border border-white/10 hover:text-white"
+                }`}
+              >
+                All Dry Goods
+              </button>
+              {DG_SUBCATEGORIES.map((sub) => (
+                <button
+                  key={sub}
+                  onClick={() => setSubCategory(sub)}
+                  className={`rounded-full px-2.5 py-0.5 text-xs transition-all cursor-pointer ${
+                    subCategory === sub
+                      ? "bg-emerald-400/20 text-emerald-300 border border-emerald-400/40"
+                      : "bg-white/5 text-slate-500 border border-white/10 hover:text-white"
+                  }`}
+                >
+                  {sub} <span className="opacity-50">{DG_COUNTS.get(sub)}</span>
                 </button>
               ))}
             </div>

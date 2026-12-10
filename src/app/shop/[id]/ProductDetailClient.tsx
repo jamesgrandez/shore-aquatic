@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -24,14 +24,26 @@ const CARE_ROWS = [
   { key: "availableAs",  label: "Available As",        icon: Leaf },
 ] as const;
 
+/** Local gallery photos go through Next's image optimizer (full files are 150–450 KB). */
+const galleryImage = (src: string, width: 256 | 1080) =>
+  src.startsWith("/images/accessories/")
+    ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`
+    : sizedImage(src, width === 256 ? 160 : 800);
+
 export default function ProductDetailClient() {
   const params = useParams();
   const router = useRouter();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   const product = useMemo(() => (id ? findProduct(id) : undefined), [id]);
+  const [optionIndex, setOptionIndex] = useState(0);
+  const [added, setAdded] = useState(false);
+  const option = product?.options?.[optionIndex];
+  const price = option?.price ?? product?.price ?? 0;
   const gallery = product?.images?.length
-    ? product.images
+    ? option
+      ? [option.image, ...product.images.slice(1)] // main image follows the chosen option
+      : product.images
     : product && getProductImage(product.id)
     ? [getProductImage(product.id)!]
     : [];
@@ -39,6 +51,49 @@ export default function ProductDetailClient() {
   const imageUrl = gallery[Math.min(activeImage, gallery.length - 1)] ?? null;
   const siblings = product ? getVariantSiblings(product) : [];
   const detail = product?.scientificName ? findPlantDetail(product.scientificName) : null;
+
+  // GA4 for products with options (item_variant = option label)
+  const gaEvent = (event: "view_item" | "add_to_cart") => {
+    if (!product || !option) return;
+    window.gtag?.("event", event, {
+      currency: "USD",
+      value: option.price,
+      items: [{
+        item_id: option.sku,
+        item_name: product.name,
+        item_brand: "Shore Aquatic",
+        item_category: product.category,
+        item_category2: product.subCategory,
+        item_variant: option.label,
+        price: option.price,
+        quantity: 1,
+      }],
+    });
+  };
+  useEffect(() => {
+    if (!option) return;
+    // gtag.js loads after hydration: wait for it (up to ~6 s) so the first view isn't lost.
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      if (typeof window.gtag === "function") gaEvent("view_item");
+      else if (++tries < 20) return;
+      window.clearInterval(timer);
+    }, 300);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per option viewed
+  }, [option?.sku]);
+
+  const addToCart = () => {
+    if (!product) return;
+    if (option) {
+      CartUtils.add({ ...product, id: option.id, name: `${product.shortName ?? product.name} — ${option.label}`, price: option.price });
+      gaEvent("add_to_cart");
+    } else {
+      CartUtils.add(product);
+    }
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1600);
+  };
 
   if (!product) {
     return (
@@ -72,8 +127,8 @@ export default function ProductDetailClient() {
           <div className={`relative rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br ${product.imageGradient} aspect-square`}>
             {imageUrl ? (
               <img
-                src={sizedImage(imageUrl, 800)}
-                alt={product.name}
+                src={galleryImage(imageUrl, 1080)}
+                alt={product.imageAlts?.[imageUrl] ?? product.name}
                 className={`w-full h-full ${product.images?.length ? "object-contain bg-white" : "object-cover"}`}
               />
             ) : (
@@ -95,7 +150,7 @@ export default function ProductDetailClient() {
                     i === activeImage ? "border-aqua-400" : "border-white/10 opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <img src={sizedImage(src, 160)} alt="" className="h-full w-full object-contain" loading="lazy" />
+                  <img src={galleryImage(src, 256)} alt="" className="h-full w-full object-contain" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -139,7 +194,7 @@ export default function ProductDetailClient() {
           {/* Price + availability */}
           <div className="flex items-center gap-4">
             <span className="text-4xl font-bold text-aqua-400">
-              ${product.price.toFixed(2)}
+              ${price.toFixed(2)}
             </span>
             <AvailabilityBadge status={product.availability} />
           </div>
@@ -171,6 +226,45 @@ export default function ProductDetailClient() {
             </div>
           )}
 
+          {/* Options sold from this one page */}
+          {product.options && (
+            <div>
+              <p id="option-label" className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+                Option
+              </p>
+              <div role="group" aria-labelledby="option-label" className="flex flex-wrap gap-2">
+                {product.options.map((o, i) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    aria-pressed={i === optionIndex}
+                    onClick={() => {
+                      setOptionIndex(i);
+                      setActiveImage(0);
+                    }}
+                    className={`rounded-full border px-4 py-2 text-sm transition-colors cursor-pointer ${
+                      i === optionIndex
+                        ? "border-aqua-400 bg-aqua-400/10 text-white"
+                        : "border-white/15 text-slate-300 hover:bg-white/5"
+                    }`}
+                  >
+                    {o.label} · ${o.price.toFixed(2)}
+                  </button>
+                ))}
+              </div>
+              {option?.live && (
+                <p className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100">
+                  This option includes live moss. Open the box the day it arrives. If the moss arrives damaged, send us a
+                  photo within 24 hours of delivery. See our{" "}
+                  <Link href="/shipping-returns" className="font-semibold underline">
+                    Live Arrival Guarantee
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Size */}
           {product.size && (
             <p className="text-sm text-slate-400">
@@ -180,7 +274,7 @@ export default function ProductDetailClient() {
 
           {/* Add to cart */}
           <button
-            onClick={() => CartUtils.add(product)}
+            onClick={addToCart}
             disabled={isOutOfSeason}
             className={`flex items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-bold uppercase tracking-wide transition-all cursor-pointer disabled:cursor-not-allowed w-full sm:w-auto ${
               isOutOfSeason
@@ -191,7 +285,7 @@ export default function ProductDetailClient() {
             }`}
           >
             <ShoppingCart size={18} />
-            {isOutOfSeason ? "Out of Season" : isBackorder ? "Add to Cart (Backorder)" : "Add to Cart"}
+            {isOutOfSeason ? "Out of Season" : isBackorder ? "Add to Cart (Backorder)" : added ? "Added to Cart" : "Add to Cart"}
           </button>
 
           {/* Quick care facts */}

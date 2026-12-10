@@ -12,6 +12,7 @@ import { livestockProducts } from "./livestockData";
 import { dryGoodsProducts } from "./dryGoodsData";
 import { marineLivestockProducts } from "./marineLivestockData";
 import { bundleProducts } from "./bundleData";
+import { accessoryProducts } from "./accessoryData";
 
 function dedupe(list: Product[]): Product[] {
   const seen = new Set<string>();
@@ -27,6 +28,7 @@ export const allCatalogProducts: Product[] = dedupe([
   ...dryGoodsProducts,
   ...marineLivestockProducts,
   ...bundleProducts,
+  ...accessoryProducts,
 ]);
 
 /** Everything a customer can see and buy. */
@@ -40,6 +42,9 @@ export function findProduct(id: string): Product | undefined {
 }
 
 export const isBundle = (p: Product) => p.tags.includes(BUNDLE_TAG);
+
+/** Aquarium accessories (Dry Goods → Accessories). */
+export const isAccessory = (p: Product) => p.category === "Dry Goods" && p.subCategory === "Accessories";
 
 /** Published bundles: newest first, anything not orderable last. */
 export function getBundles(): Product[] {

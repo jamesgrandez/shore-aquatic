@@ -29,6 +29,30 @@ export interface Product {
   shopify?: { handle: string; sku?: string };
   /** Sibling products sold as options of one item (e.g. tank sizes). */
   variantGroup?: { key: string; label: string; option: string };
+  // ── Accessories (see accessoryData.ts) ────────────────────────────────
+  /** Shorter name for cards and the <title>. */
+  shortName?: string;
+  /** Hand-written meta description (≤155 chars). */
+  metaDescription?: string;
+  material?: string;
+  color?: string;
+  /** Alt text per gallery image URL. */
+  imageAlts?: Record<string, string>;
+  /** Shopify variants sold from this one page; each has its own cart id. */
+  options?: ProductOption[];
+  /** Ids for a "Pairs well with" row; those products link back here first. */
+  pairsWith?: string[];
+}
+
+export interface ProductOption {
+  label: string;
+  id: string;
+  sku: string;
+  price: number;
+  /** Main image while this option is selected. */
+  image: string;
+  /** Includes something live: show the live-arrival note. */
+  live?: boolean;
 }
 
 /** Tag that puts a product in the Bundles category (same tag as Shopify). */

@@ -21,7 +21,14 @@ export function getRelatedProducts(product: Product, all: Product[], n = 6): Pro
   const sameWater = pool.filter((p) => p.category !== product.category && p.waterType === product.waterType);
   const seen = new Set<string>();
   const out: Product[] = [];
-  for (const p of [...sameSub, ...sameCat, ...sameWater]) {
+  // Explicit pairings lead, in both directions (e.g. feeding ring ↔ moss cups).
+  const paired = [
+    ...(product.pairsWith ?? []).flatMap((id) => pool.filter((p) => p.id === id)),
+    ...pool.filter((p) => p.pairsWith?.includes(product.id)),
+  ];
+  // Hand-picked pairings stand alone.
+  if (product.pairsWith && paired.length) return paired.slice(0, n);
+  for (const p of [...paired, ...sameSub, ...sameCat, ...sameWater]) {
     if (seen.has(p.id)) continue;
     seen.add(p.id);
     out.push(p);

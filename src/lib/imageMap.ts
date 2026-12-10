@@ -1,4 +1,5 @@
 import { bundleProducts } from "./bundleData";
+import { accessoryProducts } from "./accessoryData";
 
 // Auto-generated from Florida Aquatic Nurseries image catalog
 // Maps product id -> image URL (601 plants matched)
@@ -1271,7 +1272,7 @@ const localImageMap: Record<string, string> = {
 
 // Products that carry their own gallery (bundles) — first image is the main one.
 const galleryImageMap: Record<string, string> = Object.fromEntries(
-  bundleProducts.filter((p) => p.images?.length).map((p) => [p.id, p.images![0]])
+  [...bundleProducts, ...accessoryProducts].filter((p) => p.images?.length).map((p) => [p.id, p.images![0]])
 );
 
 export function getProductImage(productId: string): string | null {

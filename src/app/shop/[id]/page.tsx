@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import ProductDetailClient from "./ProductDetailClient";
 import ProductEnrichment from "@/components/ProductEnrichment";
-import { findProduct, isBundle } from "@/lib/catalog";
+import { findProduct, isAccessory, isBundle } from "@/lib/catalog";
 import { SHOPIFY_HANDLE_OVERRIDES } from "@/lib/shopifyHandleOverrides";
 import type { Product } from "@/lib/mockData";
 
@@ -39,6 +39,7 @@ const SALTWATER_TYPE: Record<string, string> = {
 
 /** "Live Aquarium Plant", "Pond Plant", "Live Saltwater Fish"… ("" for dry goods). */
 function productType(p: Product): string {
+  if (isAccessory(p)) return "Aquarium Accessory";
   if (isBundle(p)) return p.waterType === "Saltwater" ? "Live Macroalgae Bundle" : "Live Plant Bundle";
   switch (p.category) {
     case "Plants":
@@ -61,6 +62,7 @@ const TITLE_BUDGET = 60 - " | Shore Aquatic".length;
 
 /** Long marketplace-style names → the part before the first " - ", " — " or ", ". */
 function shortName(p: Product): string {
+  if (p.shortName) return p.shortName;
   return p.name.length > 40 ? p.name.split(/ [-–—] |, /)[0] : p.name;
 }
 
@@ -96,6 +98,7 @@ function firstSentence(text: string): string {
  * name first, then the sentence. Never cuts inside a word, never adds "…".
  */
 function productDescription(p: Product): string {
+  if (p.metaDescription) return p.metaDescription;
   const origin = p.category === "Plants" || p.category === "Water Garden" ? "Grown in Florida" : "Ships from Florida";
   const tail = `${origin}, free 2-day shipping over $100.`;
   const name = shortName(p);
@@ -162,7 +165,14 @@ function buildProductJsonLd(product: Product, imageUrl: string | null) {
   // SKU: uppercase, no hyphens (Google validator prefers alphanumeric)
   const sku = product.shopify?.sku ?? product.id.toUpperCase().replace(/-/g, "");
 
-  return {
+  const availability =
+    product.availability === "AVAILABLE"
+      ? "https://schema.org/InStock"
+      : product.availability === "BACKORDER"
+      ? "https://schema.org/BackOrder"
+      : "https://schema.org/OutOfStock";
+
+  const markup = {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.name,
@@ -177,6 +187,9 @@ function buildProductJsonLd(product: Product, imageUrl: string | null) {
       "@type": "Brand",
       "name": "Shore Aquatic"
     },
+    ...(product.material ? { "material": product.material } : {}),
+    ...(product.color ? { "color": product.color } : {}),
+    ...(product.options && product.size ? { "size": product.size } : {}),
     ...(product.scientificName ? { "alternateName": product.scientificName } : {}),
     "offers": {
       "@type": "Offer",
@@ -184,12 +197,7 @@ function buildProductJsonLd(product: Product, imageUrl: string | null) {
       "priceCurrency": "USD",
       "price": product.price.toFixed(2),
       "priceValidUntil": priceValidUntil(),
-      "availability":
-        product.availability === "AVAILABLE"
-          ? "https://schema.org/InStock"
-          : product.availability === "BACKORDER"
-          ? "https://schema.org/BackOrder"
-          : "https://schema.org/OutOfStock",
+      "availability": availability,
       "seller": {
         "@type": "Organization",
         "name": "Shore Aquatic",
@@ -237,7 +245,28 @@ function buildProductJsonLd(product: Product, imageUrl: string | null) {
       } }
         : {}),
     },
-    "category": product.category,
+    "category": isAccessory(product) ? "Aquarium Accessories" : product.category,
+  };
+  if (!product.options) return markup;
+
+  // Several options on one page → AggregateOffer with one Offer per SKU.
+  const prices = product.options.map((o) => o.price);
+  return {
+    ...markup,
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "USD",
+      "lowPrice": Math.min(...prices).toFixed(2),
+      "highPrice": Math.max(...prices).toFixed(2),
+      "offerCount": product.options.length,
+      "availability": availability,
+      "offers": product.options.map((o) => ({
+        ...markup.offers,
+        "name": o.label,
+        "sku": o.sku,
+        "price": o.price.toFixed(2),
+      })),
+    },
   };
 }
 
@@ -257,7 +286,10 @@ export default async function ProductDetailPage(
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://shoreaquatic.com" },
       { "@type": "ListItem", "position": 2, "name": "Shop", "item": "https://shoreaquatic.com/shop" },
-      { "@type": "ListItem", "position": 3, "name": product.name, "item": `https://shoreaquatic.com/shop/${product.id}` },
+      ...(isAccessory(product)
+        ? [{ "@type": "ListItem", "position": 3, "name": "Accessories", "item": "https://shoreaquatic.com/shop?category=Dry%20Goods&sub=Accessories" }]
+        : []),
+      { "@type": "ListItem", "position": isAccessory(product) ? 4 : 3, "name": product.shortName ?? product.name, "item": `https://shoreaquatic.com/shop/${product.id}` },
     ]
   };
 

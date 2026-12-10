@@ -21,9 +21,17 @@ const CARE_FIELDS: { key: string; label: string }[] = [
   { key: "placement", label: "Placement" },
   { key: "temperature", label: "Temperature" },
   { key: "difficulty", label: "Difficulty" },
+  // accessories
+  { key: "size", label: "Size" },
+  { key: "material", label: "Material" },
+  { key: "uses", label: "Uses" },
+  { key: "best_for", label: "Best for" },
+  { key: "setup", label: "Setup" },
 ];
 
 export interface ProductContent {
+  /** Heading for the facts box ("Care at a glance" unless `glance_title` is set). */
+  glanceTitle: string;
   careAtAGlance: { label: string; value: string }[];
   aboutHtml: string;
   whatArrivesHtml: string;
@@ -43,6 +51,7 @@ export function getProductContent(id: string): ProductContent | null {
   const { data, body } = parseFrontmatter(readFileSync(file, "utf-8"));
   const { faq } = extractFaq(body);
   return {
+    glanceTitle: typeof data.glance_title === "string" ? data.glance_title : "Care at a glance",
     careAtAGlance: CARE_FIELDS.filter((f) => typeof data[f.key] === "string" && data[f.key]).map((f) => ({
       label: f.label,
       value: data[f.key] as string,

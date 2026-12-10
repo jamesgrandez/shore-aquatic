@@ -39,7 +39,7 @@ function CategoryIcon({ category }: { category: string }) {
 export default function ProductCard({ product }: { product: Product }) {
   const isOutOfSeason = product.availability === "OUT OF SEASON";
   const isBackorder = product.availability === "BACKORDER";
-  const requiresConfig = product.id === "live-marine-rotifers";
+  const requiresConfig = product.id === "live-marine-rotifers" || !!product.options;
   const bogo = isBogo(product.id);
   const bogoLimited = isBogoLimited(product.id);
   const imageUrl = getProductImage(product.id);
@@ -65,7 +65,7 @@ export default function ProductCard({ product }: { product: Product }) {
               alt={product.name}
               fill
               className={`transition-transform duration-500 group-hover:scale-105 ${
-                product.images?.length ? "object-contain bg-white" : "object-cover"
+                product.images?.length ? `object-contain bg-white${product.options ? " p-3" : ""}` : "object-cover"
               }`}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               loading="lazy"
@@ -106,7 +106,7 @@ export default function ProductCard({ product }: { product: Product }) {
         {/* Name */}
         <Link href={`/shop/${product.id}`} className="hover:text-aqua-400 transition-colors">
           <h3 className="text-base font-bold text-white leading-tight">
-            {product.name}
+            {product.shortName ?? product.name}
           </h3>
         </Link>
 
@@ -146,7 +146,7 @@ export default function ProductCard({ product }: { product: Product }) {
               href={`/shop/${product.id}`}
               className="flex items-center gap-1.5 rounded-full bg-aqua-400 px-4 py-2 text-xs font-bold uppercase tracking-wide text-ocean-950 shadow-lg shadow-aqua-400/20 transition-all hover:bg-aqua-300"
             >
-              Configure →
+              {product.options ? "Choose →" : "Configure →"}
             </Link>
           ) : (
             <button

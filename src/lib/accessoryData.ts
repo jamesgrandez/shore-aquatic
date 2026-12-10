@@ -17,9 +17,6 @@ export const accessoryProducts: Product[] = [
     id: "acc-floating-feeding-ring",
     name: "Floating Feeding Ring & Moss Grow-Out Basket",
     shortName: "Floating Feeding Ring",
-    // Visible in development, hidden on the live site until the Shopify product is
-    // Active (checkout fails without it). TO LAUNCH: delete this line.
-    hidden: process.env.NODE_ENV === "production",
     description:
       "A floating ring with a vented, mesh-floored basket that hangs below the waterline. Use it as a feeding ring, a moss grow-out basket, a shrimp hide and betta rest spot, or a corral for floating plants.",
     metaDescription:
